@@ -87,7 +87,9 @@ export const AttendanceMarkingPage = () => {
       if (polRes?.success && polRes?.data) {
         const p = polRes.data;
         if (Number(p.maxLocationAgeSeconds) > 0) setMaxLocationAgeMs(Number(p.maxLocationAgeSeconds) * 1000);
-        if (Number(p.gpsAcquisitionTimeoutMs) > 0) setGpsTimeoutMs(Number(p.gpsAcquisitionTimeoutMs));
+        if (Number(p.gpsAcquisitionTimeoutMs) > 0) {
+          setGpsTimeoutMs(Math.max(Number(p.gpsAcquisitionTimeoutMs), DEFAULT_GPS_TIMEOUT_MS));
+        }
         if (Number(p.gpsSampleCount) > 0) setGpsSampleCount(Number(p.gpsSampleCount));
         if (Number(p.minLocationStabilityMeters) > 0) setStabilityJumpMeters(Number(p.minLocationStabilityMeters));
       }
@@ -448,7 +450,7 @@ export const AttendanceMarkingPage = () => {
               {locationState.loading ? (
                 <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 flex items-center gap-2.5 text-xs text-slate-300">
                   <Loader2 size={16} className="animate-spin text-blue-400 shrink-0" />
-                  <span>Location status: <strong>loading</strong> (4s max wait)...</span>
+                  <span>Location status: <strong>loading</strong> ({Math.round(gpsTimeoutMs / 1000)}s max wait)...</span>
                 </div>
               ) : locationState.error ? (
                 <div

@@ -401,7 +401,7 @@ describe('Staff Attendance Frontend Verification & Bugfix Suite', () => {
     const { promise } = acquireBestGpsReading({ maxReadings: 5, maxWindowMs: 2000 });
     const best = await promise;
 
-    expect(watchOptionsCaptured).toMatchObject({ enableHighAccuracy: true, maximumAge: 120000, timeout: 4000 });
+    expect(watchOptionsCaptured).toMatchObject({ enableHighAccuracy: true, maximumAge: 120000, timeout: 15000 });
     expect(best.latitude).toBeCloseTo(18.740581, 5);
     expect(clearWatchMock).toHaveBeenCalledWith(77);
   });
@@ -442,7 +442,7 @@ describe('Staff Attendance Frontend Verification & Bugfix Suite', () => {
         getCurrentPosition: (_ok, errCb) => errCb({ code: 3, message: 'Timeout' }),
       },
     });
-    await expect(acquireBestGpsReading().promise).rejects.toThrow(/Location request timed out after 4 seconds/i);
+    await expect(acquireBestGpsReading().promise).rejects.toThrow(/Location request timed out after 15 seconds/i);
 
     // GPS unavailable
     Object.defineProperty(navigator, 'geolocation', {
@@ -452,6 +452,28 @@ describe('Staff Attendance Frontend Verification & Bugfix Suite', () => {
       },
     });
     await expect(acquireBestGpsReading().promise).rejects.toThrow(/GPS signal unavailable/i);
+
+    // Mobile indoor fallback: high-accuracy watch times out -> balanced-accuracy getCurrentPosition succeeds
+    const capturedOpts = [];
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        clearWatch: vi.fn(),
+        watchPosition: (_ok, errCb, opts) => {
+          capturedOpts.push(opts);
+          queueMicrotask(() => errCb({ code: 3, message: 'High-accuracy timeout' }));
+          return 88;
+        },
+        getCurrentPosition: (okCb, _errCb, opts) => {
+          capturedOpts.push(opts);
+          okCb({ coords: { latitude: 18.740579, longitude: 73.872428, accuracy: 35.0 }, timestamp: Date.now() });
+        },
+      },
+    });
+    const fallbackResult = await acquireBestGpsReading().promise;
+    expect(fallbackResult.latitude).toBeCloseTo(18.740579, 5);
+    expect(capturedOpts[0].enableHighAccuracy).toBe(true);
+    expect(capturedOpts[1].enableHighAccuracy).toBe(false);
   });
 
   it('GeoLocationTracker evaluates inside, uncertain boundary overlap, outside, and cleans up watchPosition on unmount', async () => {

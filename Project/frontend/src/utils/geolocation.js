@@ -9,7 +9,8 @@
  */
 
 export const DEFAULT_MAX_GPS_AGE_MS = 120000;
-export const DEFAULT_GPS_TIMEOUT_MS = 4000;
+export const DEFAULT_GPS_TIMEOUT_MS = 15000;
+export const DEFAULT_GPS_FALLBACK_DELAY_MS = 3500;
 export const DEFAULT_MAX_FUTURE_SKEW_MS = 5000;
 export const DEFAULT_GPS_SAMPLE_COUNT = 3;
 export const DEFAULT_STABILITY_JUMP_METERS = 35;
@@ -240,7 +241,7 @@ export function evaluateGeofenceStatus({
   };
 }
 
-function formatGeolocationError(err) {
+function formatGeolocationError(err, timeoutMs = DEFAULT_GPS_TIMEOUT_MS) {
   if (!err) {
     return new Error('Unable to acquire GPS coordinates.');
   }
@@ -260,8 +261,9 @@ function formatGeolocationError(err) {
     return error;
   }
   if (code === 3) {
+    const timeoutSec = Math.max(1, Math.round(timeoutMs / 1000));
     const error = new Error(
-      'Location request timed out after 4 seconds. Please retry.'
+      `Location request timed out after ${timeoutSec} seconds. Enable Precise Location or move near a window and retry.`
     );
     error.code = 'TIMEOUT';
     return error;
@@ -358,11 +360,16 @@ export function acquireBestGpsReading(options = {}) {
 
   let watchId = null;
   let windowTimer = null;
+  let fallbackTimer = null;
   let idleTimer = null;
   let settled = false;
   let cancelled = false;
 
   const cleanup = () => {
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
     if (idleTimer !== null) {
       clearTimeout(idleTimer);
       idleTimer = null;
@@ -584,11 +591,52 @@ export function acquireBestGpsReading(options = {}) {
       }
     };
 
+    let fallbackTriggered = false;
+    const windowStartedAtMs = Date.now();
+
+    const triggerBalancedFallback = (reasonLabel = 'Switching to network-assisted GPS fix...') => {
+      if (settled || cancelled || fallbackTriggered || latestReading || !getCurrentFn) {
+        return;
+      }
+      fallbackTriggered = true;
+      const elapsed = Date.now() - windowStartedAtMs;
+      const remainingTimeoutMs = Math.max(2500, maxWindowMs - elapsed);
+      if (typeof onProgress === 'function') {
+        onProgress({
+          statusText: reasonLabel,
+          readingsCount,
+          staleCount,
+          duplicateCount,
+        });
+      }
+      getCurrentFn(
+        handleSample,
+        (fallbackErr) => {
+          if (settled || cancelled) return;
+          lastError = formatGeolocationError(fallbackErr, remainingTimeoutMs);
+          if (fallbackErr && fallbackErr.code === 1) {
+            finishFailure(lastError);
+          } else if (!watchFn && !latestReading) {
+            finishFailure(lastError);
+          }
+        },
+        {
+          enableHighAccuracy: false,
+          timeout: remainingTimeoutMs,
+          maximumAge: forceFresh ? 0 : maxStaleMs,
+        }
+      );
+    };
+
     const handleError = (err) => {
       if (settled || cancelled) return;
-      lastError = formatGeolocationError(err);
+      lastError = formatGeolocationError(err, singleShotTimeoutMs);
       if (err && err.code === 1) {
         finishFailure(lastError);
+        return;
+      }
+      if ((err?.code === 2 || err?.code === 3) && getCurrentFn && !fallbackTriggered && !latestReading) {
+        triggerBalancedFallback('High-accuracy GPS slow indoors; checking fused device location...');
         return;
       }
       if (!watchFn && !latestReading) {
@@ -612,6 +660,12 @@ export function acquireBestGpsReading(options = {}) {
     }
 
     if (watchFn) {
+      if (getCurrentFn && maxWindowMs > DEFAULT_GPS_FALLBACK_DELAY_MS) {
+        fallbackTimer = setTimeout(() => {
+          triggerBalancedFallback('High-accuracy GPS slow indoors; trying balanced location...');
+        }, DEFAULT_GPS_FALLBACK_DELAY_MS);
+      }
+
       windowTimer = setTimeout(() => {
         if (settled || cancelled) return;
         if (latestReading) {
@@ -683,7 +737,14 @@ export function acquireBestGpsReading(options = {}) {
         latestReading = check.reading;
         finishSuccess(latestReading, 'SINGLE_SHOT_FALLBACK');
       },
-      handleError,
+      (err) => {
+        if (settled || cancelled) return;
+        if (err && (err.code === 2 || err.code === 3) && !fallbackTriggered) {
+          triggerBalancedFallback('Retrying with balanced device location...');
+          return;
+        }
+        handleError(err);
+      },
       geoOptions
     );
   });
