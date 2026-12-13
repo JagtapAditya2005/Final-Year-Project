@@ -57,13 +57,25 @@ class DeploymentReadinessTests {
     }
 
     @Test
-    void corsPreflightAllowsConfiguredOriginPattern() throws Exception {
+    void corsPreflightAllowsConfiguredAndVercelOriginPatterns() throws Exception {
         mockMvc.perform(options("/api/v1/auth/login")
                         .header("Origin", "http://localhost:5173")
                         .header("Access-Control-Request-Method", "POST")
                         .header("Access-Control-Request-Headers", "content-type,authorization"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "https://biofence-attendance-system.vercel.app")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "content-type,authorization"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://biofence-attendance-system.vercel.app"));
+
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "https://untrusted-site.example")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
