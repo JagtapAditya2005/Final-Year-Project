@@ -1,0 +1,49 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: attendance-system-backend-test
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    open-in-view: false
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    expiration-ms: 3600000
+  cors:
+    allowed-origins: http://localhost:5173
+  biometric:
+    provider: mock
+    base-url: http://127.0.0.1:8000
+    timeout-ms: 5000
+    confidence-threshold: 0.60
+    similarity-threshold: 0.65
+  geofence:
+    default-radius-meters: 200.0
+    max-allowed-accuracy-meters: 50.0
+  secure-attendance:
+    enabled: true
+    face-service-url: http://127.0.0.1:8001
+    face-service-api-key: test-internal-key
+    timeout-ms: 5000
+    location-token-ttl-seconds: 180
+    challenge-ttl-seconds: 120
+    match-threshold: 0.65
+    max-timestamp-skew-seconds: 120
+    max-future-skew-seconds: 5
+    max-accuracy-meters: 50.0
+    max-plausible-accuracy-meters: 50000.0
+    max-location-verify-requests-per-minute: 50
+    max-jump-speed-mps: 100.0

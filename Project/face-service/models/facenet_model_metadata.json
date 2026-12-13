@@ -1,0 +1,161 @@
+{
+  "model_architecture": "FaceNet (InceptionResnetV1 pretrained on VGGFace2) + RBF SVM",
+  "feature_dim": 512,
+  "classes": [
+    "Aditya",
+    "Dnyaneshwar",
+    "HOD_Mam",
+    "Principal_Sir",
+    "Sanket",
+    "Sujay",
+    "Tejas"
+  ],
+  "num_classes": 7,
+  "class_sample_counts": {
+    "Aditya": 93,
+    "Dnyaneshwar": 99,
+    "HOD_Mam": 100,
+    "Principal_Sir": 100,
+    "Sanket": 100,
+    "Sujay": 99,
+    "Tejas": 100
+  },
+  "train_samples": 552,
+  "test_samples": 139,
+  "train_accuracy": 0.9964,
+  "test_accuracy": 0.9928,
+  "confidence_threshold": 0.7494,
+  "similarity_threshold": 0.6474,
+  "test_rejection_rate": 0.1007,
+  "misclassified_samples": [
+    {
+      "true_name": "Principal_Sir",
+      "pred_name": "Sujay",
+      "confidence": 0.733798599443047,
+      "image_path": "A:\\SEM-VII\\Project\\Project\\face-service\\dataset\\original\\Principal_Sir\\Principal_Sir_EMP006_20261021_130326_003.jpg"
+    }
+  ],
+  "confusion_matrix": [
+    [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      21,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      23,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      11,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      18,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      25,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      22
+    ]
+  ],
+  "evaluation_report": {
+    "Aditya": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 18.0
+    },
+    "Dnyaneshwar": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 21.0
+    },
+    "HOD_Mam": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 23.0
+    },
+    "Principal_Sir": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9565217391304348,
+      "support": 12.0
+    },
+    "Sanket": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 18.0
+    },
+    "Sujay": {
+      "precision": 0.9615384615384616,
+      "recall": 1.0,
+      "f1-score": 0.9803921568627451,
+      "support": 25.0
+    },
+    "Tejas": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 22.0
+    },
+    "accuracy": 0.9928057553956835,
+    "macro avg": {
+      "precision": 0.9945054945054945,
+      "recall": 0.988095238095238,
+      "f1-score": 0.9909876994275971,
+      "support": 139.0
+    },
+    "weighted avg": {
+      "precision": 0.9930824571112341,
+      "recall": 0.9928057553956835,
+      "f1-score": 0.9927198905836967,
+      "support": 139.0
+    }
+  },
+  "evaluation_notes": "Calibrated on held-out split across 7 enrolled classes ({'Aditya': 93, 'Dnyaneshwar': 99, 'HOD_Mam': 100, 'Principal_Sir': 100, 'Sanket': 100, 'Sujay': 99, 'Tejas': 100}). Uses class_weight='balanced', probability calibration, and held-out genuine vs impostor similarity thresholding."
+}

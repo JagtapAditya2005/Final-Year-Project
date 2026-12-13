@@ -1,0 +1,14 @@
+{
+  "feature_extractor": "FaceNet (InceptionResnetV1 pretrained='vggface2')",
+  "embedding_dim": 512,
+  "num_samples": 691,
+  "classes": [
+    "Aditya",
+    "Dnyaneshwar",
+    "HOD_Mam",
+    "Principal_Sir",
+    "Sanket",
+    "Sujay",
+    "Tejas"
+  ]
+}

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.log
+dataset/original/
+dataset/employees/
+dataset/augmented/
+dataset/cropped_faces/
+backups/
+tests/test_output/
