@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies required for OpenCV and MediaPipe
+# Install system dependencies required for OpenCV, MediaPipe, and TLS certs
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
@@ -16,12 +16,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install PyTorch CPU first to avoid heavy CUDA wheels
-RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# Upgrade pip so manylinux wheels resolve without building from source
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
 
-# Copy requirements and install python packages
+# Install pinned PyTorch CPU wheels compatible with facenet-pytorch (<2.3.0)
+RUN pip install --no-cache-dir \
+    "numpy>=1.24.0,<2.0.0" \
+    "Pillow>=10.2.0,<10.3.0" \
+    "torch==2.2.2+cpu" \
+    "torchvision==0.17.2+cpu" \
+    --index-url https://download.pytorch.org/whl/cpu \
+    --extra-index-url https://pypi.org/simple
+
+# Copy requirements and install remaining Python packages using CPU PyTorch already installed
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
 # Pre-download FaceNet (InceptionResnetV1 vggface2) weights into TORCH_HOME so Render startup is fast
 RUN mkdir -p /app/.cache/torch && \
