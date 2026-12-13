@@ -61,6 +61,7 @@ ml_context: Dict = {
     "facenet_extractor": None,
     "antispoof_engine": None,
     "liveness_analyzer": None,
+    "detector_error": None,
 }
 
 
@@ -88,8 +89,10 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing Face Service ML components...")
     try:
         ml_context["detector"] = MediaPipeFaceDetector()
+        ml_context["detector_error"] = None
         logger.info("MediaPipe face detector loaded successfully.")
     except Exception as exc:
+        ml_context["detector_error"] = str(exc)
         logger.error("Failed to initialize MediaPipeFaceDetector: %s", exc)
 
     try:
@@ -368,6 +371,9 @@ async def health():
         "model": "facenet-vggface2",
         "embedding_dim": 512,
         "detector": "mediapipe-blazeface",
+        "detector_loaded": ml_context["detector"] is not None,
+        "landmarker_loaded": ml_context["landmarker"] is not None,
+        "detector_error": ml_context.get("detector_error"),
         "device": device_str,
         "antispoof_model": has_antispoof_model,
         "antispoof_mode": "PASSIVE_CNN",

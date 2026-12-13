@@ -8,11 +8,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies required for OpenCV, MediaPipe, and TLS certs
+# Install system dependencies required for OpenCV, MediaPipe Tasks (EGL/GLESv2), and TLS certs
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
+    libegl1 \
+    libgles2 \
     libglib2.0-0 \
     libgomp1 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -40,7 +45,8 @@ RUN mkdir -p /app/.cache/torch && \
 COPY src/ ./src/
 COPY models/ ./models/
 COPY tests/ ./tests/
-RUN mkdir -p ./dataset
+RUN mkdir -p ./dataset && \
+    python -c "from src.utils import MediaPipeFaceDetector; d = MediaPipeFaceDetector(); d.close(); print('MediaPipeFaceDetector OK')"
 
 # Create a non-privileged user and switch to it
 RUN useradd -u 10001 -m appuser && \
