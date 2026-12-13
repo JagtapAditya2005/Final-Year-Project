@@ -59,7 +59,7 @@ app:
     secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 hours
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://biofence-attendance-system.vercel.app,https://*.vercel.app}
   biometric:
     # 'mock' for safe local development / standalone mode, 'fastapi' for connecting to Python service
     provider: ${BIOMETRIC_PROVIDER:fastapi}
