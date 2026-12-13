@@ -18,7 +18,7 @@ public class HealthController {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @GetMapping({"/health", "/api/v1/health", "/actuator/health"})
+    @GetMapping({"/", "/health", "/api/v1/health", "/actuator/health"})
     public ResponseEntity<Map<String, Object>> health() {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("status", "UP");
